@@ -1,4 +1,12 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Rare Gift Finder
+
+This is a **Rare Gift Intelligence System** built with [Next.js](https://nextjs.org), designed to help users find high-demand, hard-to-find items (like GPUs, Consoles, and specific Toys) in local stores (specifically Micro Center).
+
+## Project Structure
+
+- **`src/scrapers`**: Contains logic for scraping retailer websites (e.g., Micro Center).
+- **`src/inventory`**: Contains types and logic for managing deal data.
+- **`src/app`**: The Next.js App Router application.
 
 ## Getting Started
 
@@ -6,31 +14,27 @@ First, run the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Features
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Local Inventory Tracking**: Focuses on physical store availability (e.g., Micro Center Marietta/Duluth).
+- **Real-time Updates**: Designed to provide up-to-the-minute stock information.
+- **Trust-First Design**: Prioritizes verified stock over "maybe" deals.
 
-## Learn More
+## Tech Stack
 
-To learn more about Next.js, take a look at the following resources:
+- **Framework**: Next.js 15 (App Router)
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS
+- **Linting**: ESLint
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scrapers
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The scraper logic is located in `src/scrapers`. Currently includes a placeholder for Micro Center.
 
-## Deploy on Vercel
+## Deployment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Deploy on Vercel or any Node.js hosting provider.

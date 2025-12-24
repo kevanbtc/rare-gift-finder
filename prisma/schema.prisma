@@ -1,0 +1,187 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Deal {
+  id                 String   @id @default(uuid())
+  title              String
+  price              Float
+  originalPrice      Float
+  store              String
+  location           String
+  inStock            Boolean  @default(true)
+  url                String
+  foundAt            DateTime @default(now())
+  lastVerified       DateTime @default(now())
+  verificationStatus String   // 'verified-in-store' | 'high-confidence' | 'likely-stock' | 'unknown'
+  category           String   // 'system' | 'component' | 'peripheral' | 'audio' | 'home-goods' | 'automotive' | 'fashion' | 'mobile'
+  confidenceScore    Int      // 0-100
+  tags               String   // Comma separated: 'konnor,kaci,yoda'
+  networkSource      String?  // 'ipfs' | 'web3-gateway' | 'direct'
+  
+  // TEV Fields
+  tevScore           Int?
+  trustScore         Float?
+  availabilityScore  Float?
+  fakeSaleScore      Float?
+  monetizationValue  Float?
+  verifiedAt         DateTime?
+
+  // Relations
+  vaultItem          VaultItem?
+
+  // Agent Coordination & Logistics
+  lockedBy           String?   // 'Konnor', 'Kaci', 'Yoda'
+  lockedAt           DateTime?
+  status             String    @default("AVAILABLE") // AVAILABLE, LOCKED, PURCHASING, COMPLETED
+  
+  // Logistics
+  deliveryMethod     String?   // 'UBER', 'DOORDASH', 'PICKUP'
+  deliveryCost       Float?
+  distanceMiles      Float?
+  
+  // Financials
+  couponCode         String?
+  discountAmount     Float?
+  finalCost          Float?
+
+  // Enhanced Data (Phase 1)
+  productId          String?   // Retailer specific ID (ASIN, SKU)
+  imageUrl           String?
+  description        String?
+  priceHistory       PriceHistory[]
+  certificates       Certificate[]
+
+  @@index([category])
+  @@index([tags])
+  @@index([tevScore])
+}
+
+model PriceHistory {
+  id        String   @id @default(uuid())
+  dealId    String
+  deal      Deal     @relation(fields: [dealId], references: [id])
+  price     Float
+  timestamp DateTime @default(now())
+
+  @@index([dealId])
+  @@index([timestamp])
+}
+
+model User {
+  id             String    @id @default(uuid())
+  email          String    @unique
+  name           String?
+  subscription   String    @default("FREE") // FREE, PRO, ELITE
+  whopUserId     String?   // Link to Whop
+  alerts         Alert[]
+  certificates   Certificate[]
+  createdAt      DateTime  @default(now())
+}
+
+model Certificate {
+  id             String    @id @default(uuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id])
+  dealId         String
+  deal           Deal      @relation(fields: [dealId], references: [id])
+  
+  type           String    // 'GAS', 'COUPON', 'ACCESS'
+  status         String    @default("ACTIVE") // 'ACTIVE', 'REDEEMED', 'EXPIRED', 'REVOKED'
+  
+  // NFT / Entitlement Data
+  metadata       String    // JSON string containing specific constraints (max_gallons, region, etc.)
+  signature      String?   // Cryptographic proof of issuance
+  qrCodeData     String?   // Data for the frontend to generate QR
+  
+  expiresAt      DateTime
+  redeemedAt     DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Alert {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  type      String   // 'PRICE_DROP', 'KEYWORD', 'CATEGORY'
+  target    String   // The keyword or category or dealId
+  threshold Float?   // Price threshold
+  active    Boolean  @default(true)
+}
+
+model AgentLog {
+  id        String   @id @default(uuid())
+  agent     String   // 'Konnor', 'Kaci', 'Yoda'
+  action    String
+  dealId    String?
+  details   String?  // JSON string
+  timestamp DateTime @default(now())
+
+  @@index([timestamp])
+}
+
+model Wallet {
+  id            String        @id @default(uuid())
+  owner         String        // 'Konnor', 'Kaci', 'Yoda'
+  address       String        @unique // '0x...'
+  domain        String        @unique // '.konnor', '.kaci', '.yoda'
+  balanceNative Float         @default(0) // The fractional token (TEV-Coin)
+  balanceStable Float         @default(0) // USDC
+  balanceFiat   Float         @default(0) // USD
+  createdAt     DateTime      @default(now())
+  transactions  Transaction[]
+}
+
+model VaultItem {
+  id                 String   @id @default(uuid())
+  dealId             String   @unique
+  deal               Deal     @relation(fields: [dealId], references: [id])
+  mintHash           String
+  tevValue           Float
+  fractionalizedAmount Float
+  mintedAt           DateTime @default(now())
+}
+
+model Transaction {
+  id          String   @id @default(uuid())
+  walletId    String
+  wallet      Wallet   @relation(fields: [walletId], references: [id])
+  type        String   // 'ALLOWANCE', 'COMMISSION', 'CONVERSION', 'SPEND'
+  amount      Float
+  currency    String   // 'NATIVE', 'STABLE', 'FIAT'
+  description String
+  timestamp   DateTime @default(now())
+}
+
+model HuntRequest {
+  id          String   @id @default(uuid())
+  query       String
+  category    String
+  zip         String
+  radiusMiles Float
+  deadline    String   // 'now' | 'today' | 'week'
+  budget      Float?
+  createdAt   DateTime @default(now())
+  status      String   @default("pending") // 'pending' | 'processing' | 'completed'
+}
+
+model ProofEvent {
+  id           String   @id @default(uuid())
+  type         String   // 'MINT_TOKEN' | 'PAYMENT_RECEIVED' | 'DEAL_VERIFIED'
+  data         String   // JSON string
+  timestamp    DateTime @default(now())
+  previousHash String
+  hash         String
+}
+
